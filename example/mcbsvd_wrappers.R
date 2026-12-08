@@ -111,36 +111,32 @@ plot_mcbsvd <- function(obj, truth = NULL, file = NULL, n_d = 3){
   invisible(NULL)
 }
 
-# Singular vectors, U in the left column and V in the right: the trace of the
-# entry in row `row` of each of the first n_d selected columns; the constraint
-# violation of every draw (|u_k'u_k - 1|, |u_k'u_l| and |1'u_k|, maximum over
-# k and l); and the geodesic distance between consecutive draws of the first
-# selected column. Draws are aligned by post_process; signs follow the truth.
-plot_factors_mcbsvd <- function(obj, truth = NULL, file = NULL, n_d = 2, row = 1){
+# Singular vectors, U in the top row and V in the bottom row: the trace of entry
+# `row` of the first selected column; the constraint violation of every draw
+# (|u_k'u_k - 1|, |u_k'u_l| and |1'u_k|, maximum over k and l); and the
+# geodesic distance between consecutive draws of the first selected column.
+# Draws are aligned by post_process; signs follow the truth.
+plot_factors_mcbsvd <- function(obj, truth = NULL, file = NULL, row = 1){
   fit <- obj$fit; pp <- obj$pp
-  dims <- which(pp$sel > 0.5)[seq_len(min(n_d, pp$K_hat))]
-  nr   <- length(dims) + 2
-  if(!is.null(file)){ png(file, width = 1600, height = 450 * nr, res = 150); on.exit(dev.off()) }
-  op <- par(mfrow = c(nr, 2), mar = c(2.5, 3, 2, 1), mgp = c(1.6, 0.5, 0)); on.exit(par(op), add = TRUE)
+  k <- which(pp$sel > 0.5)[1]
+  if(!is.null(file)){ png(file, width = 1800, height = 1000, res = 150); on.exit(dev.off()) }
+  op <- par(mfrow = c(2, 3), mar = c(2.5, 3, 2, 1), mgp = c(1.6, 0.5, 0)); on.exit(par(op), add = TRUE)
 
-  mt <- match_truth(pp, truth)
-  for(k in dims) for(nm in c("U", "V")){
+  mt   <- match_truth(pp, truth)
+  cols <- c("black", "steelblue", "orange")
+  for(nm in c("U", "V")){
     A0 <- if(is.null(truth)) NULL else truth[[paste0(nm, "0")]]
     trace_panel(pp[[nm]][, row, k] * mt$sgn[k], sprintf("%s[%d,%d]", nm, row, k),
                 if(is.null(A0) || is.na(mt$truth[k])) NULL else A0[row, mt$truth[k]])
-  }
 
-  cols <- c("black", "steelblue", "orange")
-  for(nm in c("U", "V")){
     v <- pmax(fit$constraint[[nm]], 1e-17)
     matplot(v, type = "l", lty = 1, col = cols, log = "y", ylim = c(1e-17, 1e-11),
             xlab = "", ylab = "", main = sprintf("%s constraint violation", nm), cex.main = 0.85)
     legend("topright", fit$constraint$columns, col = cols, lty = 1, bty = "n", cex = 0.8)
-  }
-  for(nm in c("U", "V")){
-    X <- pp[[nm]][, , dims[1]]; S <- nrow(X)
+
+    X <- pp[[nm]][, , k]; S <- nrow(X)
     ang <- acos(pmax(pmin(rowSums(X[-1, ] * X[-S, ]), 1), -1))
-    trace_plain(ang, sprintf("%s[,%d] geodesic step (median %.3f rad)", nm, dims[1], median(ang)))
+    trace_plain(ang, sprintf("%s[,%d] geodesic step (median %.3f rad)", nm, k, median(ang)))
   }
   invisible(NULL)
 }

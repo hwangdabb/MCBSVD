@@ -117,13 +117,11 @@ plot_factors_mcbsvd(obj, truth = sim, file = "images/example_factors.png")
 
 <img src="images/example_factors.png" width="100%" />
 
-The singular vectors, U on the left and V on the right. The first two rows
-trace the first entry of the first two selected columns, after the draws are
-aligned to a common reference. The third row shows that every draw satisfies
-the manifold constraints (unit norm, orthogonality and centering) to machine
-precision, and the last row the geodesic distance between consecutive draws
-of the first column. The trace plots in `mcbsvd/mcbsvd_plot.R` cover the
-remaining parameters.
+The first selected column of U (top) and V (bottom), after the draws are
+aligned to a common reference: the trace of its first entry, the constraint
+violation of every draw (unit norm, orthogonality and centering, which hold to
+machine precision), and the geodesic distance between consecutive draws. The
+trace plots in `mcbsvd/mcbsvd_plot.R` cover the remaining parameters.
 
 ## Repository Layout
 
