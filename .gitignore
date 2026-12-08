@@ -1,0 +1,16 @@
+# Written by the scripts
+results/
+output/
+
+# Raw counts: download from GEO (see README.md)
+data/GSM2230757_human1_umifm_counts.csv.gz
+
+# Compiled code and session files
+*.o
+*.so
+*.dll
+.Rhistory
+Rplots.pdf
+.RData
+.Rproj.user/
+.DS_Store
