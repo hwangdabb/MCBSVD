@@ -192,20 +192,18 @@ it against the saved MC-BSVD results, so the estimation results must exist.
 ### Real data
 
 The real-data analysis (Figures 3-4, Figures S4-S5, Table S6) uses human
-pancreas donor 1 of Baron et al. (2016), GEO GSE84133, sample GSM2230757.
-Marker annotations are from `PanglaoDB_markers_27_Mar_2020.tsv`. After
-preprocessing, the data contain 533 genes and 1,895 cells. The processed input
-`data/realdata_input.RData` is included; to rerun the preprocessing, first
-download the raw counts from GEO:
+pancreas donor 1 of Baron et al. (2016), GEO GSE84133, sample GSM2230757, with
+PanglaoDB marker annotations; after preprocessing the data contain 533 genes
+and 1,895 cells. The processed input `data/realdata_input.RData` is included.
+To rerun the preprocessing, first download the raw counts from GEO:
 
 ```sh
 curl -o data/GSM2230757_human1_umifm_counts.csv.gz \
   https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM2230nnn/GSM2230757/suppl/GSM2230757_human1_umifm_counts.csv.gz
 ```
 
-MC-BSVD was fitted as a single chain with K = 100, 100,000 iterations,
-burn-in 50,000 and thinning 25 (2,000 retained draws); 40 dimensions were
-selected. A full fit takes several days.
+MC-BSVD was fitted as a single chain with K = 100 and 100,000 iterations
+(burn-in 50,000, thinning 25), which takes several days:
 
 ```sh
 Rscript --vanilla scripts/real_data/preprocess.R
@@ -215,29 +213,10 @@ Rscript --vanilla scripts/real_data/figures.R
 Rscript --vanilla scripts/real_data/cocluster_sensitivity.R
 ```
 
-`fit.R` arguments: mode nchain K workers threads. The command above reproduces
-the reported run (run index 5), saved as `results/real_data/mcbsvd_run.RData`.
-With nchain > 1, `fit.R` also runs independent chains with run indices 6, 7,
-..., saved as `mcbsvd_run_chain<index>.RData`, and `summarize.R` then reports
-between-chain diagnostics; the reported estimates and figures still use the
-first run. `cocluster_sensitivity.R` prints the distribution of the number of
-Louvain clusters across draws and the Louvain seed sensitivity reported in the
-paper.
-
-The reported run used two OpenMP threads. Parallel updates draw from one
-random-number stream per thread, so the draws depend on the thread count as
-well as the seed. `OMP_NUM_THREADS` must be set before R starts: `fit.R` sets
-it for forked workers (nchain > 1 with workers > 1), but a value set inside a
-running R session does not change the thread count of that session.
-
-`fit.R` stores its settings in `results/real_data/settings.rds`. If a run file
-already exists it is loaded instead of refitted, and `fit.R` stops if it is
-called with different settings. Start a new fit with an empty
-`results/real_data/`: `figures.R` and `cocluster_sensitivity.R` reuse the
-`main_*.rds` caches whenever they exist and do not check them against the run.
-
-`preprocess.R` overwrites `data/realdata_input.RData`; `plot_preprocessing.R`
-redraws Figure S4 from the saved preprocessing statistics.
+`fit.R` arguments: mode nchain K workers threads; with nchain > 1 it adds
+independent chains for between-chain diagnostics. The reported run used two
+OpenMP threads, and each thread has its own random-number stream, so
+`OMP_NUM_THREADS=2` must be set before R starts to reproduce its draws.
 
 ### Figures and tables
 
